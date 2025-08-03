@@ -1,0 +1,58 @@
+# AWS S3 Static Website Hosting Runbook (Without CloudFront/Route 53)
+
+## 1. **Create a S3 Bucket**
+
+1. Go to the **AWS Console** → **S3** → **Create bucket**.
+2. **Bucket Name:**  
+   - Must be globally unique (e.g., `myapp-static-website`).
+   - If you plan to use a custom domain in the future, you can name the bucket after that domain, but it's not required here.
+3. **Region:**  
+   - Select the region closest to your audience (e.g., `eu-west-2` for London).
+4. **Block Public Access:**  
+   - Uncheck “Block all public access” to allow public access to website files.
+   - Confirm the warning.
+5. Click **Create bucket**.
+
+## 2. **Upload Your Website Files**
+
+1. Click into your bucket.
+2. Click **Upload** → **Add files** (e.g., `index.html`, `error.html`, `css/`, `js/`).
+3. Click **Upload** (wait until completed).
+
+## 3. **Enable Static Website Hosting**
+
+1. In your bucket, go to **Properties** → **Static website hosting**.
+2. Click **Edit**, select **Enable**.
+3. **Hosting type:** Host a static website.
+4. **Index document:** Enter `index.html`.
+5. **Error document:** Enter `error.html` (recommended).
+6. Save changes.
+7. **Note the S3 Website Endpoint** shown (e.g., `http://myapp-static-website.s3-website-eu-west-2.amazonaws.com`).
+
+## 4. **Set Bucket Policy for Public Read**
+
+1. Go to **Permissions** → **Bucket policy**.
+2. Paste this policy (replace with your actual bucket name):
+   ```json
+   {
+     "Version": "2012-10-17",
+     "Statement": [
+       {
+         "Sid": "PublicReadGetObject",
+         "Effect": "Allow",
+         "Principal": "*",
+         "Action": "s3:GetObject",
+         "Resource": "arn:aws:s3:::myapp-static-website/*"
+       }
+     ]
+   }
+   ```
+3. Click **Save**.
+
+   > This policy allows anyone to access files via browser or curl, but **does NOT allow bucket listing or writing**.
+
+## 5. **Verify Your Website**
+
+- Open the **S3 website endpoint URL** in your browser.
+- You should see your homepage (`index.html`).
+- Test a non-existent resource to confirm `error.html` displays.
